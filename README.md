@@ -12,6 +12,13 @@ npm run dev
 
 Open the local URL printed by Vite. Create a production build with `npm run build`.
 
+## Project structure
+
+- `index.html` contains the viewer's page structure.
+- `src/css/main.css` contains the viewer styles.
+- `src/js/main.js` contains the viewer behavior and Three.js setup.
+- `data/army-painter.json` contains the paint color reference data.
+
 ## Import models
 
 Choose a file or drop it into the upload area. Supported formats are OBJ, STL,

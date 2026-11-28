@@ -394,7 +394,7 @@ function loadArmyPainterColors() {
     armyPainterStatus.textContent = 'Loading Army Painter reference colors…';
     armyPainterColorsPromise = (async () => {
         try {
-            const response = await fetch(new URL('./data/army-painter.json', import.meta.url));
+            const response = await fetch(new URL('../../data/army-painter.json', import.meta.url));
             if (!response.ok) {
                 throw new Error(`Color data request failed with status ${response.status}.`);
             }
