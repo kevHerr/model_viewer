@@ -4,13 +4,24 @@ A browser-based Three.js viewer for inspecting local 3D models.
 
 ## Run locally
 
-From the project root:
+From the `model_viewer` project root:
 
 ```sh
 npm run dev
 ```
 
 Open the local URL printed by Vite. Create a production build with `npm run build`.
+
+## Run with Docker
+
+From the `model_viewer` project root, build and run the production image:
+
+```sh
+docker build -t model-viewer .
+docker run --rm -p 8080:80 model-viewer
+```
+
+Open `http://localhost:8080`.
 
 ## Project structure
 
