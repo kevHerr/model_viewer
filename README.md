@@ -12,16 +12,28 @@ npm run dev
 
 Open the local URL printed by Vite. Create a production build with `npm run build`.
 
-## Run with Docker
+## Deploy with Docker Compose and Caddy
 
-From the `model_viewer` project root, build and run the production image:
+From the `model_viewer` project root, create a `.env` file containing your public
+hostname (without a scheme or path):
 
-```sh
-docker build -t model-viewer .
-docker run --rm -p 8080:80 model-viewer
+```env
+DOMAIN=viewer.example.com
 ```
 
-Open `http://localhost:8080`.
+Point that hostname's DNS record to the VPS. Allow inbound TCP ports 80 and 443
+and UDP port 443 in both the VPS firewall and provider firewall. Then start the
+viewer and Caddy:
+
+```sh
+docker compose up -d --build
+```
+
+Caddy obtains and renews the HTTPS certificate automatically. Open
+`https://viewer.example.com` (using the hostname set in `.env`). To inspect
+Caddy's startup or certificate logs, run `docker compose logs -f caddy`.
+The app is only exposed through Caddy; its port is not published directly to
+the host.
 
 ## Project structure
 
