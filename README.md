@@ -10,7 +10,9 @@ From the `model_viewer` project root:
 npm run dev
 ```
 
-Open the local URL printed by Vite. Create a production build with `npm run build`.
+Open the local URL printed by Vite. Create a production build with `npm run build`;
+Vite writes the generated site to `dist/`. Edit the source `index.html`, not the
+generated `dist/index.html`.
 
 ## Deploy with Docker Compose and Caddy
 
