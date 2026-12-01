@@ -17,10 +17,12 @@ generated `dist/index.html`.
 ## Deploy with Docker Compose and Caddy
 
 From the `model_viewer` project root, create a `.env` file containing your public
-hostname (without a scheme or path):
+hostname (without a scheme or path) and GHCR image name. Replace the example
+values with your hostname and lowercase GitHub owner/repository:
 
 ```env
 DOMAIN=viewer.example.com
+MODEL_VIEWER_IMAGE=ghcr.io/<owner>/<repository>:latest
 ```
 
 Point that hostname's DNS record to the VPS. Allow inbound TCP ports 80 and 443
@@ -28,7 +30,7 @@ and UDP port 443 in both the VPS firewall and provider firewall. Then start the
 viewer and Caddy:
 
 ```sh
-docker compose up -d --build
+docker compose up -d --pull always --no-build
 ```
 
 Caddy obtains and renews the HTTPS certificate automatically. Open
@@ -36,6 +38,45 @@ Caddy obtains and renews the HTTPS certificate automatically. Open
 Caddy's startup or certificate logs, run `docker compose logs -f caddy`.
 The app is only exposed through Caddy; its port is not published directly to
 the host.
+
+## GitHub Actions deployment
+
+The workflow in `.github/workflows/ci-cd.yml` builds the app on pull requests.
+When code is pushed to `main`, it builds and publishes a commit-tagged image to
+GitHub Container Registry (GHCR), copies the Compose/Caddy configuration to
+the VPS, then deploys that exact image. The Docker build cache reuses the
+dependency-install layer when only application source changes.
+
+Before pushing to `main`, create a GitHub Actions environment named `production`
+and configure these environment secrets:
+
+- `VPS_HOST`: the VPS hostname or IP address.
+- `VPS_USER`: the SSH deployment user.
+- `VPS_SSH_PRIVATE_KEY`: that user's private SSH key.
+- `VPS_KNOWN_HOSTS`: the VPS host-key line from a trusted source.
+
+Configure these Actions variables:
+
+- `VPS_DEPLOY_PATH`: absolute path on the VPS containing `compose.yaml`,
+  `Caddyfile`, and `.env`; use a path without spaces, such as
+  `/opt/model-viewer`.
+- `VPS_SSH_PORT`: optional; defaults to `22`.
+
+The deployment user must be able to run Docker Compose. Create the VPS `.env`
+file in `VPS_DEPLOY_PATH` before the first deployment; it must contain `DOMAIN`
+as described above. The VPS must also be able to pull the GHCR image: either
+make the package public, or authenticate on the VPS with a read-only
+`read:packages` token. Keep the token on the VPS; do not add it to the workflow.
+You can add required reviewers to the `production` environment to gate
+deployments.
+
+For SSH host verification, obtain the host key fingerprint through a trusted
+channel and store the matching `known_hosts` entry in `VPS_KNOWN_HOSTS`. The
+workflow enforces strict host-key checking. For a non-default SSH port, the
+entry must use the `[host]:port` form.
+
+Pull requests only run verification; they do not publish images or deploy. A
+push to `main` deploys the immutable image tagged with that commit's SHA.
 
 ## Project structure
 

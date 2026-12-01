@@ -1,0 +1,188 @@
+name: CI/CD
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-viewer-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build
+
+      - name: Validate Compose configuration
+        env:
+          DOMAIN: ci.example.invalid
+        run: docker compose config --quiet
+
+  publish:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.image-name.outputs.ref }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Prepare image name
+        id: image-name
+        shell: bash
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "name=$image" >> "$GITHUB_OUTPUT"
+          echo "ref=$image:sha-$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Generate image tags and labels
+        id: metadata
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image-name.outputs.name }}
+          tags: |
+            type=raw,value=latest
+            type=sha,format=long,prefix=sha-
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.metadata.outputs.tags }}
+          labels: ${{ steps.metadata.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: true
+          sbom: true
+
+  deploy:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USER: ${{ secrets.VPS_USER }}
+      VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+      VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+      VPS_DEPLOY_PATH: ${{ vars.VPS_DEPLOY_PATH }}
+      VPS_SSH_PORT: ${{ vars.VPS_SSH_PORT || '22' }}
+      MODEL_VIEWER_IMAGE: ${{ needs.publish.outputs.image }}
+    steps:
+      - name: Check out deployment configuration
+        uses: actions/checkout@v4
+
+      - name: Validate deployment configuration
+        shell: bash
+        run: |
+          for name in VPS_HOST VPS_USER VPS_KNOWN_HOSTS VPS_DEPLOY_PATH MODEL_VIEWER_IMAGE; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Required Actions secret or variable for $name is missing."
+              exit 1
+            fi
+          done
+
+          if [[ ! "$VPS_SSH_PORT" =~ ^[0-9]+$ ]]; then
+            echo "::error::VPS_SSH_PORT must be a numeric TCP port."
+            exit 1
+          fi
+
+          if [[ "$VPS_DEPLOY_PATH" != /* || "$VPS_DEPLOY_PATH" =~ [[:space:]] ]]; then
+            echo "::error::VPS_DEPLOY_PATH must be an absolute path without whitespace."
+            exit 1
+          fi
+
+      - name: Configure SSH
+        shell: bash
+        run: |
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" > "$HOME/.ssh/model-viewer-deploy"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/model-viewer-deploy" "$HOME/.ssh/known_hosts"
+
+      - name: Prepare deployment directory
+        shell: bash
+        run: |
+          printf -v remote_command 'mkdir -p %q' "$VPS_DEPLOY_PATH"
+          ssh \
+            -i "$HOME/.ssh/model-viewer-deploy" \
+            -p "$VPS_SSH_PORT" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -o ConnectTimeout=15 \
+            "$VPS_USER@$VPS_HOST" \
+            "$remote_command"
+
+      - name: Copy Compose and Caddy configuration
+        shell: bash
+        run: |
+          scp \
+            -i "$HOME/.ssh/model-viewer-deploy" \
+            -P "$VPS_SSH_PORT" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -o ConnectTimeout=15 \
+            compose.yaml Caddyfile Dockerfile \
+            "$VPS_USER@$VPS_HOST:$VPS_DEPLOY_PATH/"
+
+      - name: Pull and deploy image on VPS
+        shell: bash
+        run: |
+          printf -v remote_command \
+            'cd %q && MODEL_VIEWER_IMAGE=%q docker compose pull model-viewer && MODEL_VIEWER_IMAGE=%q docker compose up -d --no-build' \
+            "$VPS_DEPLOY_PATH" "$MODEL_VIEWER_IMAGE" "$MODEL_VIEWER_IMAGE"
+
+          ssh \
+            -i "$HOME/.ssh/model-viewer-deploy" \
+            -p "$VPS_SSH_PORT" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -o ConnectTimeout=15 \
+            "$VPS_USER@$VPS_HOST" \
+            "$remote_command"
