@@ -1908,9 +1908,7 @@ function getPaintSampleSpacing() {
     return Math.max(3, Math.min(8, diameter * 0.35));
 }
 
-renderer.domElement.addEventListener('pointerdown', (event) => {
-    if (!paintingEnabled || event.button !== 0) return;
-
+function startPaintStroke(event) {
     event.preventDefault();
     paintPointerId = event.pointerId;
     lastPaintPointer = { x: event.clientX, y: event.clientY };
@@ -1921,10 +1919,9 @@ renderer.domElement.addEventListener('pointerdown', (event) => {
     renderer.domElement.setPointerCapture(event.pointerId);
     const hit = paintAtScreenPoint(event.clientX, event.clientY);
     updateBrushCursor(event.clientX, event.clientY, hit);
-});
-renderer.domElement.addEventListener('pointermove', (event) => {
-    if (!paintingEnabled) return;
+}
 
+function movePaintPointer(event) {
     if (event.pointerId !== paintPointerId || !lastPaintPointer) {
         const hit = findPaintIntersection(event.clientX, event.clientY);
         updateBrushCursor(event.clientX, event.clientY, hit);
@@ -1958,15 +1955,52 @@ renderer.domElement.addEventListener('pointermove', (event) => {
 
     lastPaintPointer = { x: event.clientX, y: event.clientY };
     updateBrushCursor(event.clientX, event.clientY, hit);
+}
+
+renderer.domElement.addEventListener('pointerdown', (event) => {
+    if (!paintingEnabled || event.pointerType !== 'touch') return;
+
+    const hit = findPaintIntersection(event.clientX, event.clientY);
+    if (!hit) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (paintPointerId !== null) return;
+    startPaintStroke(event);
+}, { capture: true });
+renderer.domElement.addEventListener('pointermove', (event) => {
+    if (!paintingEnabled || event.pointerType !== 'touch' || event.pointerId !== paintPointerId) return;
+
+    event.stopImmediatePropagation();
+    movePaintPointer(event);
+}, { capture: true });
+
+renderer.domElement.addEventListener('pointerdown', (event) => {
+    if (!paintingEnabled || event.pointerType === 'touch' || event.button !== 0) return;
+    startPaintStroke(event);
+});
+renderer.domElement.addEventListener('pointermove', (event) => {
+    if (!paintingEnabled || event.pointerType === 'touch') return;
+    movePaintPointer(event);
 });
 renderer.domElement.addEventListener('pointerleave', () => {
     if (paintingEnabled && paintPointerId === null) brushCursor.hidden = true;
 });
 renderer.domElement.addEventListener('pointerup', (event) => {
-    if (event.pointerId === paintPointerId) finishPaintStroke();
+    if (event.pointerType !== 'touch' || event.pointerId !== paintPointerId) return;
+    event.stopImmediatePropagation();
+    finishPaintStroke();
+}, { capture: true });
+renderer.domElement.addEventListener('pointerup', (event) => {
+    if (event.pointerType !== 'touch' && event.pointerId === paintPointerId) finishPaintStroke();
 });
 renderer.domElement.addEventListener('pointercancel', (event) => {
-    if (event.pointerId === paintPointerId) finishPaintStroke();
+    if (event.pointerType !== 'touch' || event.pointerId !== paintPointerId) return;
+    event.stopImmediatePropagation();
+    finishPaintStroke();
+}, { capture: true });
+renderer.domElement.addEventListener('pointercancel', (event) => {
+    if (event.pointerType !== 'touch' && event.pointerId === paintPointerId) finishPaintStroke();
 });
 window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && paintingEnabled) setPaintMode(false);
