@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#101218">
-    <title>Form — 3D Model Viewer</title>
+    <title>Form — Visor 3D</title>
     <link rel="stylesheet" href="./src/css/main.css">
 </head>
 <body>
@@ -22,7 +22,11 @@
                     <div class="brand-caption">3D workspace</div>
                 </div>
             </div>
-            <div class="topbar-note">A simple space for your 3D assets</div>
+            <div class="topbar-actions">
+                <div class="topbar-note">A simple space for your 3D assets</div>
+                <button class="header-button" id="tutorial-button" type="button">Tutorial</button>
+                <button class="header-button language-button" id="language-button" type="button" lang="en" aria-label="Switch language to English">English</button>
+            </div>
         </header>
 
         <div class="workspace">
@@ -276,6 +280,21 @@
             <canvas id="reference-image-large-canvas" aria-label="Click a pixel to choose its color"></canvas>
         </div>
         <p class="reference-image-dialog-hint">Click a pixel to set the brush color. Press Escape to close.</p>
+    </dialog>
+    <dialog class="tutorial-dialog" id="tutorial-dialog" aria-labelledby="tutorial-title" aria-describedby="tutorial-description">
+        <div class="tutorial-header">
+            <p class="tutorial-eyebrow" id="tutorial-progress"></p>
+            <button class="tutorial-close-button" id="tutorial-close-button" type="button" aria-label="Close tutorial">×</button>
+        </div>
+        <h2 id="tutorial-title"></h2>
+        <p id="tutorial-description"></p>
+        <div class="tutorial-actions">
+            <button class="tutorial-secondary-button" id="tutorial-skip-button" type="button">Skip</button>
+            <div class="tutorial-navigation">
+                <button class="tutorial-secondary-button" id="tutorial-previous-button" type="button">Back</button>
+                <button class="tutorial-next-button" id="tutorial-next-button" type="button">Next</button>
+            </div>
+        </div>
     </dialog>
     <script type="module" src="./src/js/main.js"></script>
 </body>

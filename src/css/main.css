@@ -51,7 +51,20 @@ button { font: inherit; }
 
 .brand-name { font-size: 15px; font-weight: 650; letter-spacing: .01em; }
 .brand-caption { margin-top: 2px; color: #777e8d; font-size: 11px; }
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
 .topbar-note { color: #828999; font-size: 12px; }
+.header-button {
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid #343946;
+    border-radius: 7px;
+    color: #cbd4e4;
+    background: #202530;
+    font-size: 11px;
+    cursor: pointer;
+}
+.header-button:hover { border-color: #63708a; background: #2b3240; }
+.language-button { color: #dce7ff; }
 
 .workspace {
     display: grid;
@@ -308,6 +321,69 @@ button:focus-visible { outline: 2px solid #a7c4ff; outline-offset: 3px; }
     color: #a3acbb;
     font-size: 12px;
 }
+.tutorial-dialog {
+    width: min(92vw, 460px);
+    max-width: 92vw;
+    padding: 24px;
+    border: 1px solid #414755;
+    border-radius: 14px;
+    color: #e8ebf1;
+    background: #171b24;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, .45);
+}
+.tutorial-dialog::backdrop {
+    background: rgb(5 8 14 / 82%);
+    backdrop-filter: blur(3px);
+}
+.tutorial-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+.tutorial-eyebrow {
+    margin: 0;
+    color: #9cbaff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.tutorial-close-button {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #414755;
+    border-radius: 7px;
+    color: #cbd4e4;
+    background: #202530;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+.tutorial-dialog h2 { margin: 0; font-size: 19px; }
+.tutorial-dialog #tutorial-description {
+    min-height: 68px;
+    margin: 11px 0 20px;
+    color: #a3acbb;
+    font-size: 13px;
+    line-height: 1.65;
+}
+.tutorial-actions, .tutorial-navigation { display: flex; align-items: center; gap: 8px; }
+.tutorial-actions { justify-content: space-between; }
+.tutorial-secondary-button, .tutorial-next-button {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid #414755;
+    border-radius: 7px;
+    color: #cbd4e4;
+    background: #202530;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+.tutorial-secondary-button:hover, .tutorial-next-button:hover { border-color: #63708a; background: #2b3240; }
+.tutorial-next-button { border-color: #526fa5; color: #f5f7fb; background: #526fa5; }
+.tutorial-next-button:hover { background: #6484bd; }
 .reference-image-status {
     margin: 8px 0 0;
     color: #858d9d;
@@ -751,6 +827,7 @@ button:focus-visible { outline: 2px solid #a7c4ff; outline-offset: 3px; }
     .app { grid-template-rows: 62px minmax(0, 1fr); }
     .topbar { padding: 0 18px; }
     .topbar-note { display: none; }
+    .topbar-actions { gap: 6px; }
     .workspace { grid-template-columns: 1fr; gap: 14px; padding: 14px; }
     .sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0; }
     .sidebar-intro, .help-note { display: none; }
@@ -758,6 +835,7 @@ button:focus-visible { outline: 2px solid #a7c4ff; outline-offset: 3px; }
     .drop-zone { min-height: 170px; }
     .info-card { padding: 13px; }
     .stage { min-height: 48vh; }
+    .stage-bottom { display: none; }
 }
 
 @media (max-width: 430px) {

@@ -85,10 +85,287 @@ const lightIntensityInput = document.querySelector('#light-intensity');
 const lightIntensityValue = document.querySelector('#light-intensity-value');
 const lightColorInput = document.querySelector('#light-color');
 const removeLightButton = document.querySelector('#remove-light-button');
+const languageButton = document.querySelector('#language-button');
+const tutorialButton = document.querySelector('#tutorial-button');
+const tutorialDialog = document.querySelector('#tutorial-dialog');
+const tutorialTitle = document.querySelector('#tutorial-title');
+const tutorialDescription = document.querySelector('#tutorial-description');
+const tutorialProgress = document.querySelector('#tutorial-progress');
+const tutorialPreviousButton = document.querySelector('#tutorial-previous-button');
+const tutorialNextButton = document.querySelector('#tutorial-next-button');
+const tutorialSkipButton = document.querySelector('#tutorial-skip-button');
+const tutorialCloseButton = document.querySelector('#tutorial-close-button');
+const translations = {
+    '3D workspace': 'Espacio de trabajo 3D',
+    'A simple space for your 3D assets': 'Un espacio sencillo para tus modelos 3D',
+    'Workspace': 'Espacio de trabajo',
+    'Model viewer': 'Visor de modelos',
+    'Bring a model into the scene to inspect it from every angle.': 'Añade un modelo a la escena para examinarlo desde todos los ángulos.',
+    'Upload a model': 'Cargar un modelo',
+    'Drop your model here': 'Suelta tu modelo aquí',
+    'or browse files from your device': 'o búscalo en tu dispositivo',
+    'Choose model': 'Elegir modelo',
+    'Supports OBJ, STL, PLY, GLTF, GLB, FBX and 3DS. Include related material and texture files when selecting.': 'Admite OBJ, STL, PLY, GLTF, GLB, FBX y 3DS. Al seleccionar, incluye los archivos de materiales y texturas relacionados.',
+    'Model details': 'Detalles del modelo',
+    'File': 'Archivo',
+    'No model loaded': 'No hay ningún modelo cargado',
+    'Dimensions': 'Dimensiones',
+    'Choose a model to get started.': 'Elige un modelo para comenzar.',
+    'Reference image': 'Imagen de referencia',
+    'Open the preview and click a pixel to set the brush color.': 'Abre la vista previa y haz clic en un píxel para elegir el color del pincel.',
+    'Choose image': 'Elegir imagen',
+    'Clear': 'Quitar',
+    'Open reference image to choose a color': 'Abrir la imagen de referencia para elegir un color',
+    'No reference image loaded.': 'No hay ninguna imagen de referencia cargada.',
+    'Quick tip': 'Consejo rápido',
+    'Move/Rotate gizmo · Paint the surface · Drag background to orbit': 'Gizmo Mover/Girar · Pinta la superficie · Arrastra el fondo para orbitar',
+    '3D model viewport': 'Vista del modelo 3D',
+    'SCENE VIEW': 'VISTA DE ESCENA',
+    'Turn default lighting off': 'Desactivar la iluminación predeterminada',
+    'Default lights: On': 'Luces predeterminadas: activadas',
+    'Reset camera': 'Restablecer cámara',
+    'Model transform tools': 'Herramientas de transformación del modelo',
+    'Move': 'Mover',
+    'Rotate': 'Girar',
+    'Reset model transform': 'Restablecer transformación del modelo',
+    'Model': 'Modelo',
+    '+ Add light': '+ Añadir luz',
+    'Paint': 'Pintar',
+    'Show browser and renderer performance': 'Mostrar el rendimiento del navegador y del renderizador',
+    'Monitor': 'Monitor',
+    'Browser performance monitor': 'Monitor de rendimiento del navegador',
+    'Performance monitor': 'Monitor de rendimiento',
+    'Live renderer and paint metrics. Browser memory is available only in some browsers.': 'Métricas en tiempo real del renderizador y la pintura. La memoria del navegador solo está disponible en algunos navegadores.',
+    'Frame interval': 'Intervalo entre fotogramas',
+    'Render CPU time': 'Tiempo de CPU del renderizado',
+    'Draw calls': 'Llamadas de dibujo',
+    'Rendered triangles': 'Triángulos renderizados',
+    'Model triangles': 'Triángulos del modelo',
+    'Geometries / textures': 'Geometrías / texturas',
+    'Paint meshes / stamps': 'Mallas / trazos de pintura',
+    'Last paint sample': 'Última muestra de pintura',
+    'Last stroke': 'Último trazo',
+    'Nearby paint triangles': 'Triángulos cercanos para pintar',
+    'Raycast build time': 'Tiempo de preparación de raycasting',
+    'JS heap': 'Memoria del montículo JS',
+    'Not exposed': 'No disponible',
+    'Counts are estimates from Three.js. GPU memory and browser-wide process memory are not exposed to page scripts.': 'Los recuentos son estimaciones de Three.js. La memoria de la GPU y del proceso completo del navegador no está disponible para los scripts de la página.',
+    'Point light controls': 'Controles de luz puntual',
+    'Point light': 'Luz puntual',
+    'Drag the gizmo or edit the light position.': 'Arrastra el gizmo o ajusta la posición de la luz.',
+    'Selected light': 'Luz seleccionada',
+    'Light position': 'Posición de la luz',
+    'Intensity': 'Intensidad',
+    'Light color': 'Color de la luz',
+    'Remove selected light': 'Quitar la luz seleccionada',
+    'Paint brush controls': 'Controles del pincel',
+    'Paint brush': 'Pincel',
+    'Tint blends color into the surface, Dry brush leaves broken flecks, and Wash lays down soft translucent color.': 'El Tinte mezcla el color con la superficie, el Pincel seco deja marcas discontinuas y el Lavado aplica un color suave y translúcido.',
+    'Brush color': 'Color del pincel',
+    'Nearest Army Painter colors': 'Colores Army Painter más cercanos',
+    'Closest Army Painter colors': 'Colores Army Painter más parecidos',
+    'Range': 'Gama',
+    'All ranges': 'Todas las gamas',
+    'Matches appear when Paint mode opens.': 'Las coincidencias aparecen al activar el modo Pintar.',
+    'Color harmony choices': 'Opciones de armonía de color',
+    'Color harmony': 'Armonía de color',
+    'Brush style': 'Estilo del pincel',
+    'Tint': 'Tinte',
+    'Dry brush': 'Pincel seco',
+    'Wash': 'Lavado',
+    'Tint strength': 'Intensidad del tinte',
+    'Brush size': 'Tamaño del pincel',
+    'Edge hardness': 'Dureza del borde',
+    'Color contrast': 'Contraste del color',
+    'Opacity': 'Opacidad',
+    'Edge protection': 'Protección de bordes',
+    'Undo stroke': 'Deshacer trazo',
+    'Clear paint': 'Borrar pintura',
+    'Finish painting': 'Terminar de pintar',
+    'PERSPECTIVE': 'PERSPECTIVA',
+    'Left-drag paints · Right-drag orbits · Middle-drag pans': 'Arrastra con el botón izquierdo para pintar · Derecho para orbitar · Central para desplazar',
+    'Choose a color from the image': 'Elegir un color de la imagen',
+    'Close': 'Cerrar',
+    'Click a pixel to choose its color': 'Haz clic en un píxel para elegir su color',
+    'Click a pixel to set the brush color. Press Escape to close.': 'Haz clic en un píxel para elegir el color del pincel. Pulsa Escape para cerrar.',
+    'Tutorial': 'Tutorial',
+    'Close tutorial': 'Cerrar tutorial',
+    'Skip': 'Omitir',
+    'Back': 'Atrás',
+    'Next': 'Siguiente',
+    'Finish': 'Terminar',
+    'Load a model': 'Cargar un modelo',
+    'Inspect the scene': 'Explorar la escena',
+    'Move and rotate': 'Mover y girar',
+    'Adjust lighting': 'Ajustar la iluminación',
+    'Paint the model': 'Pintar el modelo',
+    'Use a reference image': 'Usar una imagen de referencia',
+    'Check performance': 'Revisar el rendimiento',
+    'Choose a supported 3D file or drag it into the upload area. The model is centered and scaled automatically.': 'Elige un archivo 3D compatible o arrástralo al área de carga. El modelo se centra y escala automáticamente.',
+    'Drag the empty background to orbit, use the mouse wheel to zoom, and press the camera button to frame the model again.': 'Arrastra el fondo vacío para orbitar, usa la rueda del ratón para acercar o alejar y pulsa el botón de cámara para encuadrar el modelo.',
+    'Use the Move and Rotate controls, then drag the colored gizmo handles in the scene to transform the selected model.': 'Usa los controles Mover y Girar y arrastra los manejadores de colores del gizmo para transformar el modelo seleccionado.',
+    'Toggle the default lights or add a point light. Select it to drag its gizmo or change its position, intensity, and color.': 'Activa o desactiva las luces predeterminadas o añade una luz puntual. Selecciónala para arrastrar su gizmo o cambiar su posición, intensidad y color.',
+    'Enable Paint, then left-drag on the surface. Choose a color, brush style, and size; undo a stroke or clear the paint when needed.': 'Activa Pintar y arrastra con el botón izquierdo sobre la superficie. Elige el color, el estilo y el tamaño del pincel; deshaz un trazo o borra la pintura cuando quieras.',
+    'Load a raster image, open its preview, and click a pixel to use that color for painting.': 'Carga una imagen ráster, abre su vista previa y haz clic en un píxel para usar ese color al pintar.',
+    'Open Monitor to view live frame rate, rendering, geometry, and paint metrics for the current scene.': 'Abre Monitor para consultar las métricas en tiempo real de fotogramas, renderizado, geometría y pintura de la escena.',
+    'Complementary': 'Complementarios',
+    'Analogous': 'Análogos',
+    'Triadic': 'Triádicos',
+    'Monochromatic': 'Monocromáticos',
+    'Not specified': 'Sin especificar',
+    'Yes': 'Sí',
+    'No': 'No',
+    'Id': 'Identificador',
+    'Name': 'Nombre',
+    'Brand': 'Marca',
+    'Type': 'Tipo',
+    'Hex': 'Hexadecimal',
+    'Code': 'Código',
+    'Discontinued': 'Descatalogado',
+    'opaque': 'opaco',
+    'contrast': 'contraste',
+    'metallic': 'metálico',
+    'effect': 'efecto',
+    'Loading Army Painter reference colors…': 'Cargando colores de referencia de Army Painter…',
+    'Army Painter color data could not be loaded.': 'No se pudieron cargar los datos de colores de Army Painter.',
+    'No Army Painter colors found in': 'No se encontraron colores Army Painter en',
+    'all ranges': 'todas las gamas',
+    'Show paint details.': 'Mostrar detalles de la pintura.',
+    'Choose a supported raster image (SVG is not supported).': 'Elige una imagen ráster compatible (no se admite SVG).',
+    'Image color sampling is unavailable in this browser.': 'Este navegador no permite tomar muestras de color de la imagen.',
+    'Open the preview to choose a color.': 'Abre la vista previa para elegir un color.',
+    'Unable to load this image.': 'No se pudo cargar esta imagen.',
+    'Unable to read this image pixel. Try another image.': 'No se pudo leer ese píxel. Prueba con otra imagen.',
+    'Unable to load this model.': 'No se pudo cargar este modelo.',
+    'This file does not contain a renderable model.': 'El archivo no contiene un modelo que se pueda renderizar.',
+    'This model has invalid dimensions.': 'El modelo tiene dimensiones no válidas.',
+    'The . format is not supported.': 'El formato . no es compatible.',
+    'Choose an OBJ, STL, PLY, GLTF, GLB, FBX, or 3DS model.': 'Elige un modelo OBJ, STL, PLY, GLTF, GLB, FBX o 3DS.',
+    'Preparing your model…': 'Preparando el modelo…',
+    'Building fast mesh picking data…': 'Preparando los datos de selección de la malla…',
+    'Model ready. Drag to orbit, scroll to zoom.': 'Modelo listo. Arrastra para orbitar y usa la rueda para acercar o alejar.',
+    'Model loading failed:': 'Error al cargar el modelo:',
+    'Unable to load image:': 'No se pudo cargar la imagen:',
+    'Top matches in': 'Mejores coincidencias en',
+    'sorted by perceptual color distance.': 'ordenadas por distancia perceptual de color.',
+};
+const tutorialSteps = [
+    { title: 'Load a model', description: 'Choose a supported 3D file or drag it into the upload area. The model is centered and scaled automatically.' },
+    { title: 'Inspect the scene', description: 'Drag the empty background to orbit, use the mouse wheel to zoom, and press the camera button to frame the model again.' },
+    { title: 'Move and rotate', description: 'Use the Move and Rotate controls, then drag the colored gizmo handles in the scene to transform the selected model.' },
+    { title: 'Adjust lighting', description: 'Toggle the default lights or add a point light. Select it to drag its gizmo or change its position, intensity, and color.' },
+    { title: 'Paint the model', description: 'Enable Paint, then left-drag on the surface. Choose a color, brush style, and size; undo a stroke or clear the paint when needed.' },
+    { title: 'Use a reference image', description: 'Load a raster image, open its preview, and click a pixel to use that color for painting.' },
+    { title: 'Check performance', description: 'Open Monitor to view live frame rate, rendering, geometry, and paint metrics for the current scene.' },
+];
+let language = 'es';
+let tutorialStepIndex = 0;
+const originalTextNodes = new WeakMap();
+const originalAttributes = new WeakMap();
+let lastStatusMessage = 'Choose a model to get started.';
+let lastStatusIsError = false;
+let lastReferenceImageStatus = 'No reference image loaded.';
 const ALL_ARMY_PAINTER_RANGES = '__all_ranges__';
 let armyPainterColors = null;
 let armyPainterColorsPromise = null;
 let armyPainterUpdateId = 0;
+
+function readPreference(key) {
+    try {
+        return localStorage.getItem(key);
+    } catch (error) {
+        console.warn(`Unable to read the ${key} preference:`, error);
+        return null;
+    }
+}
+
+function savePreference(key, value) {
+    try {
+        localStorage.setItem(key, value);
+    } catch (error) {
+        console.warn(`Unable to save the ${key} preference:`, error);
+    }
+}
+
+function translate(text) {
+    if (language === 'es' && /^The \..+ format is not supported\.$/.test(text)) {
+        return text.replace(/^The \.(.+) format is not supported\.$/, 'El formato .$1 no es compatible.');
+    }
+    return language === 'es' ? translations[text] || text : text;
+}
+
+function applyLanguage() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    while (node) {
+        if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+        const original = originalTextNodes.get(node);
+        const trimmed = original.trim();
+        if (trimmed) {
+            const leading = original.match(/^\s*/)[0];
+            const trailing = original.match(/\s*$/)[0];
+            node.nodeValue = `${leading}${translate(trimmed)}${trailing}`;
+        }
+        node = walker.nextNode();
+    }
+
+    for (const element of document.body.querySelectorAll('[title], [aria-label]')) {
+        if (!originalAttributes.has(element)) {
+            originalAttributes.set(element, {
+                title: element.getAttribute('title'),
+                ariaLabel: element.getAttribute('aria-label'),
+            });
+        }
+        const original = originalAttributes.get(element);
+        if (original.title !== null) element.title = translate(original.title);
+        if (original.ariaLabel !== null) {
+            element.setAttribute('aria-label', translate(original.ariaLabel));
+        }
+    }
+
+    languageButton.textContent = language === 'es' ? 'English' : 'Español';
+    languageButton.lang = language === 'es' ? 'en' : 'es';
+    languageButton.setAttribute(
+        'aria-label',
+        language === 'es' ? 'Switch language to English' : 'Cambiar idioma a español'
+    );
+    document.documentElement.lang = language;
+    document.title = language === 'es' ? 'Form — Visor 3D' : 'Form — 3D Model Viewer';
+    setStatus(lastStatusMessage, lastStatusIsError);
+    setReferenceImageStatus(lastReferenceImageStatus);
+    setDefaultLightingEnabled(defaultLightingEnabled);
+    updateColorHarmonyPalette(paintColorInput.value);
+    for (const record of addedLights) {
+        record.light.name = `${language === 'es' ? 'Luz puntual' : 'Point light'} ${record.id}`;
+        const option = lightSelect.querySelector(`option[value="${record.id}"]`);
+        if (option) option.textContent = record.light.name;
+    }
+    if (!paintPanel.hidden) updateArmyPainterMatches(paintColorInput.value);
+    if (tutorialDialog.open) renderTutorialStep();
+}
+
+function renderTutorialStep() {
+    const step = tutorialSteps[tutorialStepIndex];
+    tutorialTitle.textContent = translate(step.title);
+    tutorialDescription.textContent = translate(step.description);
+    tutorialProgress.textContent = language === 'es'
+        ? `PASO ${tutorialStepIndex + 1} DE ${tutorialSteps.length}`
+        : `STEP ${tutorialStepIndex + 1} OF ${tutorialSteps.length}`;
+    tutorialPreviousButton.disabled = tutorialStepIndex === 0;
+    tutorialNextButton.textContent = tutorialStepIndex === tutorialSteps.length - 1
+        ? translate('Finish')
+        : translate('Next');
+}
+
+function openTutorial() {
+    tutorialStepIndex = 0;
+    renderTutorialStep();
+    if (!tutorialDialog.open) tutorialDialog.showModal();
+}
+
+function closeTutorial() {
+    if (tutorialDialog.open) tutorialDialog.close();
+}
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#11141b');
@@ -336,7 +613,7 @@ function updateColorHarmonyPalette(baseColor) {
         row.className = 'color-harmony-row';
         const label = document.createElement('span');
         label.className = 'color-harmony-label';
-        label.textContent = group.name;
+        label.textContent = translate(group.name);
         const swatches = document.createElement('div');
         swatches.className = 'color-harmony-swatches';
 
@@ -345,8 +622,8 @@ function updateColorHarmonyPalette(baseColor) {
             button.className = 'color-harmony-swatch';
             button.type = 'button';
             button.style.backgroundColor = color;
-            button.title = `${group.name}: ${color}`;
-            button.setAttribute('aria-label', `${group.name} color ${color}`);
+            button.title = `${translate(group.name)}: ${color}`;
+            button.setAttribute('aria-label', `${translate(group.name)}: ${color}`);
             button.setAttribute('aria-pressed', 'false');
             button.addEventListener('click', () => {
                 paintColorInput.value = color;
@@ -391,7 +668,7 @@ function loadArmyPainterColors() {
     if (armyPainterColors) return Promise.resolve(armyPainterColors);
     if (armyPainterColorsPromise) return armyPainterColorsPromise;
 
-    armyPainterStatus.textContent = 'Loading Army Painter reference colors…';
+    armyPainterStatus.textContent = translate('Loading Army Painter reference colors…');
     armyPainterColorsPromise = (async () => {
         try {
             const response = await fetch(new URL('../../data/army-painter.json', import.meta.url));
@@ -416,7 +693,7 @@ function loadArmyPainterColors() {
                 .sort((left, right) => left.localeCompare(right));
             const allRangesOption = document.createElement('option');
             allRangesOption.value = ALL_ARMY_PAINTER_RANGES;
-            allRangesOption.textContent = 'All ranges';
+            allRangesOption.textContent = translate('All ranges');
             armyPainterRangeFilter.replaceChildren(allRangesOption);
             for (const range of ranges) {
                 const option = document.createElement('option');
@@ -435,7 +712,7 @@ function loadArmyPainterColors() {
             return armyPainterColors;
         } catch (error) {
             console.error('Unable to load Army Painter color data:', error);
-            armyPainterStatus.textContent = 'Army Painter color data could not be loaded.';
+            armyPainterStatus.textContent = translate('Army Painter color data could not be loaded.');
             armyPainterColorsPromise = null;
             return null;
         }
@@ -447,16 +724,17 @@ function showArmyPainterDetails(record, selectedButton) {
     const detailList = document.createElement('dl');
     for (const [key, value] of Object.entries(record)) {
         const label = document.createElement('dt');
-        label.textContent = key.replace(/([A-Z])/g, ' $1')
+        const labelName = key.replace(/([A-Z])/g, ' $1')
             .replace(/^./, (character) => character.toUpperCase());
+        label.textContent = translate(labelName);
         const detail = document.createElement('dd');
         detail.textContent = value === null
-            ? 'Not specified'
+            ? translate('Not specified')
             : typeof value === 'boolean'
-                ? (value ? 'Yes' : 'No')
+                ? translate(value ? 'Yes' : 'No')
                 : typeof value === 'object'
                     ? JSON.stringify(value)
-                    : String(value);
+                    : translate(String(value));
         detailList.append(label, detail);
     }
 
@@ -490,15 +768,18 @@ async function updateArmyPainterMatches(hex) {
     armyPainterDetails.replaceChildren();
     armyPainterDetails.hidden = true;
     if (!nearest.length) {
-        armyPainterStatus.textContent = `No Army Painter colors found in "${selectedRange}".`;
+        armyPainterStatus.textContent = language === 'es'
+            ? `No se encontraron colores Army Painter en "${selectedRange}".`
+            : `No Army Painter colors found in "${selectedRange}".`;
         return;
     }
 
     const rangeLabel = selectedRange === ALL_ARMY_PAINTER_RANGES
-        ? 'all ranges'
+        ? translate('all ranges')
         : selectedRange;
-    armyPainterStatus.textContent =
-        `Top ${nearest.length} match${nearest.length === 1 ? '' : 'es'} in ${rangeLabel} · sorted by perceptual color distance.`;
+    armyPainterStatus.textContent = language === 'es'
+        ? `${nearest.length} coincidencia${nearest.length === 1 ? '' : 's'} principales en ${rangeLabel} · ordenadas por distancia perceptual de color.`
+        : `Top ${nearest.length} match${nearest.length === 1 ? '' : 'es'} in ${rangeLabel} · sorted by perceptual color distance.`;
 
     for (const { record, distance } of nearest) {
         const button = document.createElement('button');
@@ -506,7 +787,7 @@ async function updateArmyPainterMatches(hex) {
         button.type = 'button';
         button.setAttribute('aria-expanded', 'false');
         button.setAttribute('aria-controls', 'army-painter-details');
-        button.setAttribute('aria-label', `${record.name}, ${record.range}, ${record.hex}. Show paint details.`);
+        button.setAttribute('aria-label', `${record.name}, ${record.range}, ${record.hex}. ${translate('Show paint details.')}`);
 
         const chip = document.createElement('span');
         chip.className = 'army-painter-chip';
@@ -541,12 +822,19 @@ function resizeViewer() {
 }
 
 function setStatus(message, isError = false) {
-    statusMessage.querySelector('span:last-child').textContent = message;
+    lastStatusMessage = message;
+    lastStatusIsError = isError;
+    statusMessage.querySelector('span:last-child').textContent = typeof message === 'function'
+        ? message()
+        : translate(message);
     statusMessage.classList.toggle('is-error', isError);
 }
 
 function setReferenceImageStatus(message, isError = false) {
-    referenceImageStatus.textContent = message;
+    lastReferenceImageStatus = message;
+    referenceImageStatus.textContent = typeof message === 'function'
+        ? message()
+        : translate(message);
     referenceImageStatus.classList.toggle('is-error', isError);
 }
 
@@ -589,15 +877,14 @@ async function loadReferenceImage(file) {
         referenceImageName = file.name;
         referenceImagePreview.hidden = false;
         clearReferenceImageButton.disabled = false;
-        setReferenceImageStatus(
-            `${file.name} · ${image.naturalWidth} × ${image.naturalHeight}. Open the preview to choose a color.`
-        );
+        setReferenceImageStatus(() => language === 'es'
+            ? `${file.name} · ${image.naturalWidth} × ${image.naturalHeight}. Abre la vista previa para elegir un color.`
+            : `${file.name} · ${image.naturalWidth} × ${image.naturalHeight}. Open the preview to choose a color.`);
     } catch (error) {
         console.error('Unable to load reference image:', error);
-        setReferenceImageStatus(
-            error instanceof Error ? `Unable to load image: ${error.message}` : 'Unable to load this image.',
-            true
-        );
+        setReferenceImageStatus(() => error instanceof Error
+            ? `${translate('Unable to load image:')} ${translate(error.message)}`
+            : translate('Unable to load this image.'), true);
     } finally {
         URL.revokeObjectURL(imageUrl);
         referenceImageInput.value = '';
@@ -674,7 +961,9 @@ function sampleReferenceImageColor(event) {
             .join('')}`;
         paintColorInput.value = hex;
         paintColorInput.dispatchEvent(new Event('input', { bubbles: true }));
-        setReferenceImageStatus(`${referenceImageName}: sampled ${hex.toUpperCase()}.`);
+        setReferenceImageStatus(() => language === 'es'
+            ? `${referenceImageName}: color seleccionado ${hex.toUpperCase()}.`
+            : `${referenceImageName}: sampled ${hex.toUpperCase()}.`);
         referenceImageDialog.close();
     } catch (error) {
         console.error('Unable to sample reference image color:', error);
@@ -687,9 +976,12 @@ function setDefaultLightingEnabled(enabled) {
     for (const light of defaultLights) light.visible = enabled;
 
     defaultLightingButton.setAttribute('aria-pressed', String(enabled));
-    defaultLightingButton.querySelector('.default-light-label').textContent =
-        `Default lights: ${enabled ? 'On' : 'Off'}`;
-    defaultLightingButton.title = `Turn default lighting ${enabled ? 'off' : 'on'}`;
+    defaultLightingButton.querySelector('.default-light-label').textContent = language === 'es'
+        ? `Luces predeterminadas: ${enabled ? 'activadas' : 'desactivadas'}`
+        : `Default lights: ${enabled ? 'On' : 'Off'}`;
+    defaultLightingButton.title = language === 'es'
+        ? `${enabled ? 'Desactivar' : 'Activar'} la iluminación predeterminada`
+        : `Turn default lighting ${enabled ? 'off' : 'on'}`;
 }
 
 function getExtension(fileName) {
@@ -939,7 +1231,7 @@ function selectLightTarget(lightRecord) {
 function addPointLight() {
     const id = String(nextLightId++);
     const light = new THREE.PointLight(lightColorInput.value, Number(lightIntensityInput.value), 20, 2);
-    light.name = `Point light ${id}`;
+    light.name = `${language === 'es' ? 'Luz puntual' : 'Point light'} ${id}`;
     light.position.set(addedLights.length % 2 === 0 ? 2.5 : -2.5, 2.5, 2.5);
 
     const helper = new THREE.PointLightHelper(light, 0.28);
@@ -1123,10 +1415,9 @@ function setPaintMode(enabled) {
     resetModelButton.disabled = enabled || Boolean(selectedLight);
     modelTargetButton.disabled = enabled;
     addLightButton.disabled = enabled;
-    stageHint.textContent = enabled
+    stageHint.textContent = translate(enabled
         ? 'Left-drag paints · Right-drag orbits · Middle-drag pans'
-        : 'Drag gizmo to transform · Drag background to orbit';
-
+        : 'Drag gizmo to transform · Drag background to orbit');
     if (enabled) {
         transformControls.detach();
         lightingPanel.hidden = true;
@@ -1487,7 +1778,9 @@ async function loadFiles(fileList) {
         if (model && model !== currentModel) disposeModel(model);
         for (const url of urls) URL.revokeObjectURL(url);
         console.error('Unable to load model:', error);
-        setStatus(error instanceof Error ? error.message : 'Unable to load this model.', true);
+        setStatus(() => error instanceof Error
+            ? `${translate('Model loading failed:')} ${translate(error.message)}`
+            : translate('Unable to load this model.'), true);
     } finally {
         loadButton.disabled = false;
         fileInput.value = '';
@@ -1538,7 +1831,38 @@ paintColorInput.addEventListener('input', () => {
 armyPainterRangeFilter.addEventListener('change', () => {
     updateArmyPainterMatches(paintColorInput.value);
 });
-updateColorHarmonyPalette(paintColorInput.value);
+language = readPreference('form-viewer-language') === 'en' ? 'en' : 'es';
+applyLanguage();
+languageButton.addEventListener('click', () => {
+    language = language === 'es' ? 'en' : 'es';
+    savePreference('form-viewer-language', language);
+    applyLanguage();
+});
+tutorialButton.addEventListener('click', openTutorial);
+tutorialCloseButton.addEventListener('click', closeTutorial);
+tutorialSkipButton.addEventListener('click', closeTutorial);
+tutorialPreviousButton.addEventListener('click', () => {
+    if (tutorialStepIndex === 0) return;
+    tutorialStepIndex -= 1;
+    renderTutorialStep();
+});
+tutorialNextButton.addEventListener('click', () => {
+    if (tutorialStepIndex === tutorialSteps.length - 1) {
+        closeTutorial();
+        return;
+    }
+    tutorialStepIndex += 1;
+    renderTutorialStep();
+});
+tutorialDialog.addEventListener('close', () => {
+    savePreference('form-viewer-tutorial-seen', 'true');
+});
+tutorialDialog.addEventListener('click', (event) => {
+    if (event.target === tutorialDialog) closeTutorial();
+});
+if (readPreference('form-viewer-tutorial-seen') !== 'true') {
+    requestAnimationFrame(openTutorial);
+}
 performanceMonitorButton.addEventListener('click', () => {
     const visible = performancePanel.hidden;
     performancePanel.hidden = !visible;
@@ -1736,7 +2060,7 @@ function updatePerformanceMonitor(now) {
         `${paintMarks.length} / ${paintDiagnostics.totalStamps}`;
     performanceMetrics.paintSample.textContent = `${paintDiagnostics.lastSampleMs.toFixed(1)} ms`;
     performanceMetrics.lastStroke.textContent =
-        `${paintDiagnostics.lastStrokeMs.toFixed(0)} ms / ${paintDiagnostics.lastStrokeStamps} stamps`;
+        `${paintDiagnostics.lastStrokeMs.toFixed(0)} ms / ${paintDiagnostics.lastStrokeStamps} ${language === 'es' ? 'marcas' : 'stamps'}`;
     performanceMetrics.paintCandidates.textContent =
         paintDiagnostics.lastCandidateTriangles.toLocaleString();
     performanceMetrics.acceleration.textContent = currentModel
@@ -1744,7 +2068,7 @@ function updatePerformanceMonitor(now) {
         : '—';
     performanceMetrics.memory.textContent = memory
         ? `${(memory.usedJSHeapSize / 1048576).toFixed(0)} / ${(memory.jsHeapSizeLimit / 1048576).toFixed(0)} MB`
-        : 'Not exposed';
+        : translate('Not exposed');
 
     frameWindowStart = now;
     framesInWindow = 0;
